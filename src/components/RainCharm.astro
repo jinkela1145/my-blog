@@ -1,0 +1,124 @@
+---
+---
+
+<div class="charm-anchor" aria-hidden="true">
+  <div class="charm-pendulum">
+    <span class="charm-string"></span>
+
+    <!-- 安静轻晃的晴天娃娃 (Teru Teru Bozu) -->
+    <svg
+      class="charm-svg"
+      viewBox="0 0 64 76"
+      width="46"
+      height="55"
+      fill="none"
+    >
+      <!-- 柔软白布裙摆 -->
+      <path
+        d="M21 36 C17 48, 12 60, 14 66 C18 69, 23 65, 27 68 C31 71, 35 66, 39 69 C43 71, 48 67, 50 64 C51 58, 46 47, 43 36 Z"
+        class="teru-cloth"
+      />
+      <!-- 圆圆的小脑袋 -->
+      <circle cx="32" cy="22" r="15" class="teru-cloth" />
+      <!-- 颈部淡暖灯色蝴蝶结细绳 -->
+      <path d="M21 35 Q32 39 43 35" stroke="var(--accent-lamp)" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M32 37 L27 44 M32 37 L37 44" stroke="var(--accent-lamp)" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+      <!-- 安静的豆豆眼 & 淡腮红 -->
+      <circle cx="26.5" cy="21.5" r="1.65" class="charm-ink" />
+      <circle cx="37.5" cy="21.5" r="1.65" class="charm-ink" />
+      <ellipse cx="23" cy="24.5" rx="2.6" ry="1.35" class="charm-blush" />
+      <ellipse cx="41" cy="24.5" rx="2.6" ry="1.35" class="charm-blush" />
+      <path d="M29.8 24.8 Q32 26.8 34.2 24.8" class="charm-ink-stroke" />
+    </svg>
+  </div>
+</div>
+
+<style>
+  .charm-anchor {
+    position: absolute;
+    top: 0;
+    right: max(1.75rem, calc((100% - 840px) / 2 + 1.75rem));
+    z-index: 6;
+    display: flex;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  .charm-pendulum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    animation: gentle-sway 5.2s ease-in-out infinite;
+    filter: drop-shadow(0 6px 12px rgba(15, 34, 48, 0.14));
+  }
+
+  :global(html[data-theme="dark"]) .charm-pendulum {
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+  }
+
+  .charm-string {
+    width: 1.5px;
+    height: 18px;
+    background: linear-gradient(to bottom, var(--border-hover), var(--text-muted));
+    opacity: 0.65;
+  }
+
+  .charm-svg {
+    margin-top: -3px;
+    display: block;
+  }
+
+  .teru-cloth {
+    fill: var(--bg-surface-solid);
+    stroke: var(--text-secondary);
+    stroke-width: 1.75px;
+    stroke-linejoin: round;
+    opacity: 0.96;
+  }
+
+  :global(html[data-theme="dark"]) .teru-cloth {
+    fill: #DCE7F0;
+    stroke: #6E8799;
+  }
+
+  .charm-ink {
+    fill: #2B3B47;
+  }
+
+  .charm-ink-stroke {
+    stroke: #2B3B47;
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .charm-blush {
+    fill: #F2A3B8;
+    opacity: 0.68;
+  }
+
+  @keyframes gentle-sway {
+    0%, 100% {
+      transform: rotate(-2.4deg);
+    }
+    50% {
+      transform: rotate(2.4deg);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .charm-anchor {
+      right: 1.15rem;
+    }
+
+    .charm-svg {
+      width: 38px;
+      height: 46px;
+    }
+
+    .charm-string {
+      height: 12px;
+    }
+  }
+</style>

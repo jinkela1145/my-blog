@@ -1,0 +1,201 @@
+---
+import '../styles/global.css';
+import NavBar from '../components/NavBar.astro';
+import VisitorFooter from '../components/VisitorFooter.astro';
+import Live2DMascot from '../components/Live2DMascot.astro';
+import RainCharm from '../components/RainCharm.astro';
+import { SITE_CHARMS } from '../config/charms';
+import { getSiteConfig } from '../utils/siteConfig';
+
+interface Props {
+  title?: string;
+  description?: string;
+  fullBleedHero?: boolean;
+}
+
+// 看板娘总开关：目前默认关闭，以后想开启时把 false 改成 true 即可
+const ENABLE_MASCOT = false;
+
+const siteConfig = await getSiteConfig();
+
+const {
+  title = siteConfig.siteName,
+  description = siteConfig.tagline,
+  fullBleedHero = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <!-- 预设主题防闪烁 -->
+    <script is:inline>
+      (function () {
+        const saved = localStorage.getItem('kawaii-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
+    </script>
+  </head>
+  <body
+    data-cute-clicks={SITE_CHARMS.cuteClickParticles ? 'true' : 'false'}
+    data-tab-away-title={siteConfig.tabAwayTitle}
+    data-tab-back-title={siteConfig.tabBackTitle}
+    data-tab-back-ms={String(siteConfig.tabBackDurationMs)}
+  >
+    {fullBleedHero ? (
+      <>
+        <NavBar overlayHero={true} />
+        <slot name="hero" />
+        <div class="content-curtain" id="blog-content">
+          {SITE_CHARMS.hangingCharm && <RainCharm />}
+          <div class="page-shell">
+            <main>
+              <slot />
+            </main>
+            <VisitorFooter />
+          </div>
+        </div>
+      </>
+    ) : (
+      <>
+        <NavBar overlayHero={false} />
+        <div class="page-shell page-shell-inner">
+          <main>
+            <slot />
+          </main>
+          <VisitorFooter />
+        </div>
+      </>
+    )}
+
+    <!-- 右下角看板娘 & Live2D 插槽（默认关闭） -->
+    {ENABLE_MASCOT && <Live2DMascot />}
+
+    <!-- 失去焦点 / 切回页面时的标签页标题彩蛋（文案在 src/content/site.md 中配置） -->
+    <script>
+      const originalTitle = document.title;
+      const awayTitle = document.body.dataset.tabAwayTitle || '';
+      const backTitle = document.body.dataset.tabBackTitle || '';
+      const backMs = Number(document.body.dataset.tabBackMs || '2600');
+
+      let isAway = false;
+      let backTimer: number | null = null;
+
+      function handleLeave() {
+        if (isAway) return;
+        isAway = true;
+        if (backTimer !== null) {
+          window.clearTimeout(backTimer);
+          backTimer = null;
+        }
+        if (awayTitle) {
+          document.title = awayTitle;
+        }
+      }
+
+      function handleReturn() {
+        if (!isAway) return;
+        isAway = false;
+        if (backTimer !== null) {
+          window.clearTimeout(backTimer);
+          backTimer = null;
+        }
+        if (backTitle) {
+          document.title = backTitle;
+          backTimer = window.setTimeout(() => {
+            document.title = originalTitle;
+            backTimer = null;
+          }, backMs);
+        } else {
+          document.title = originalTitle;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          handleLeave();
+        } else {
+          handleReturn();
+        }
+      });
+
+      window.addEventListener('blur', handleLeave);
+      window.addEventListener('focus', handleReturn);
+    </script>
+
+    <!-- 轻柔雨滴涟漪 & 季节可爱微光点击特效 -->
+    <script>
+      const cuteMode = document.body.dataset.cuteClicks === 'true';
+      const rainSymbols = cuteMode ? ['✦', '♪', '♡', '✧', '∘'] : ['✦', '·', '∘', '✧'];
+      const snowSymbols = cuteMode ? ['❄', '✦', '✧', '♡', '·'] : ['✦', '·', '∘', '✧'];
+      const rainPalette = cuteMode ? ['#7DB0D4', '#E8A85A', '#EEA6BC', '#9CC8E8'] : ['#7DB0D4', '#A8D1EE', '#E8A85A'];
+      const snowPalette = cuteMode ? ['#C9E3F8', '#E8A85A', '#F3B8CA', '#FFFFFF'] : ['#C9E3F8', '#A8D1EE', '#E8A85A'];
+
+      function isSnowSeason(): boolean {
+        const hero = document.getElementById('station-hero');
+        if (hero) return hero.getAttribute('data-season') === 'snow';
+        const m = new Date().getMonth() + 1;
+        return m === 12 || m === 1 || m === 2;
+      }
+
+      window.addEventListener('click', (e) => {
+        const snow = isSnowSeason();
+        const rippleColor = snow
+          ? Math.random() > 0.35 ? '#B8D8F2' : '#E8A85A'
+          : Math.random() > 0.3 ? '#7DB0D4' : '#E8A85A';
+
+        // 内圈水波涟漪
+        const inner = document.createElement('span');
+        inner.className = 'rain-ripple';
+        inner.style.left = `${e.clientX}px`;
+        inner.style.top = `${e.clientY}px`;
+        inner.style.setProperty('--ripple-color', rippleColor);
+        document.body.appendChild(inner);
+        setTimeout(() => inner.remove(), 750);
+
+        // 外圈轻淡余波
+        const outer = document.createElement('span');
+        outer.className = 'rain-ripple outer';
+        outer.style.left = `${e.clientX}px`;
+        outer.style.top = `${e.clientY}px`;
+        outer.style.setProperty('--ripple-color', rippleColor);
+        document.body.appendChild(outer);
+        setTimeout(() => outer.remove(), 1020);
+
+        // 轻盈微光 / 音符 / 雪花粒子
+        const symbols = snow ? snowSymbols : rainSymbols;
+        const palette = snow ? snowPalette : rainPalette;
+        const count = cuteMode ? 4 : 3;
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'rain-glint';
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          el.style.color = palette[Math.floor(Math.random() * palette.length)];
+          el.style.fontSize = `${0.68 + Math.random() * 0.24}rem`;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.7;
+          const dist = 18 + Math.random() * 20;
+          el.style.left = `${e.clientX}px`;
+          el.style.top = `${e.clientY}px`;
+          el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 860);
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .page-shell-inner {
+    padding-top: 5.5rem;
+  }
+</style>

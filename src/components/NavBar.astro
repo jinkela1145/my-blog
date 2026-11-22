@@ -1,0 +1,350 @@
+---
+import { SITE_CHARMS } from '../config/charms';
+import { getSiteConfig } from '../utils/siteConfig';
+
+interface Props {
+  overlayHero?: boolean;
+}
+
+const { overlayHero = false } = Astro.props;
+const siteConfig = await getSiteConfig();
+---
+
+<header
+  class={`nav-wrapper ${overlayHero ? 'over-hero' : ''}`}
+  id="site-nav-wrapper"
+  data-overlay-hero={overlayHero ? 'true' : 'false'}
+>
+  <nav class="nav-inner" aria-label="主导航">
+    <a href="/" class="brand">
+      {SITE_CHARMS.navRaindrop ? (
+        <span class="brand-drop" aria-hidden="true">
+          <svg viewBox="0 0 28 32" width="20" height="23" fill="none">
+            <path
+              d="M14 2.5 C14 2.5 4.5 13 4.5 19.5 A9.5 9.5 0 0 0 23.5 19.5 C23.5 13 14 2.5 14 2.5 Z"
+              class="drop-body"
+            />
+            <circle cx="10.6" cy="19.8" r="1.15" class="drop-face" />
+            <circle cx="17.4" cy="19.8" r="1.15" class="drop-face" />
+            <ellipse cx="8.6" cy="21.5" rx="1.6" ry="0.85" fill="#F4A4BA" opacity="0.78" />
+            <ellipse cx="19.4" cy="21.5" rx="1.6" ry="0.85" fill="#F4A4BA" opacity="0.78" />
+            <path d="M12.6 21.8 Q14 23.1 15.4 21.8" class="drop-smile" />
+            <circle cx="10.5" cy="14" r="1.2" fill="#FFFFFF" opacity="0.65" />
+          </svg>
+        </span>
+      ) : (
+        <span class="brand-dot" aria-hidden="true"></span>
+      )}
+      <span class="brand-title">{siteConfig.siteName}</span>
+      {siteConfig.domain && <span class="brand-sub">{siteConfig.domain}</span>}
+    </a>
+
+    <div class="nav-links">
+      <a href="/" class="nav-link">首页</a>
+      <a href="/#notebook-posts" class="nav-link">文章</a>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="切换昼夜模式" title="切换昼夜模式">
+        <!-- 日间时显示弯月（切去夜间） -->
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        </svg>
+        <!-- 夜间时显示太阳（切回日间） -->
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const themeBtn = document.getElementById('theme-toggle');
+
+  function syncThemeUI() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-label', isDark ? '切换为日间模式' : '切换为夜间模式');
+      themeBtn.setAttribute('title', isDark ? '切换为日间模式' : '切换为夜间模式');
+    }
+  }
+
+  syncThemeUI();
+
+  themeBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kawaii-theme', next);
+    syncThemeUI();
+  });
+
+  // 向下浏览时自动隐藏顶栏，向上回滑或回到顶部时自动显示
+  const navWrapper = document.getElementById('site-nav-wrapper');
+  const isOverlayHero = navWrapper?.dataset.overlayHero === 'true';
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  function syncHeroMode(currentY: number) {
+    if (!navWrapper || !isOverlayHero) return;
+    const heroEl = document.getElementById('station-hero');
+    const heroThreshold = (heroEl?.offsetHeight || window.innerHeight) - 72;
+    if (currentY < heroThreshold) {
+      navWrapper.classList.add('over-hero');
+    } else {
+      navWrapper.classList.remove('over-hero');
+    }
+  }
+
+  function updateNavVisibility() {
+    if (!navWrapper) return;
+    const currentY = window.scrollY;
+    const delta = currentY - lastScrollY;
+
+    syncHeroMode(currentY);
+
+    if (currentY <= 32) {
+      navWrapper.classList.remove('is-hidden');
+    } else if (delta > 6 && currentY > 72) {
+      navWrapper.classList.add('is-hidden');
+    } else if (delta < -6) {
+      navWrapper.classList.remove('is-hidden');
+    }
+
+    lastScrollY = currentY;
+    ticking = false;
+  }
+
+  syncHeroMode(window.scrollY);
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateNavVisibility);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  navWrapper?.addEventListener('focusin', () => {
+    navWrapper.classList.remove('is-hidden');
+  });
+</script>
+
+<style>
+  .nav-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--bg-nav);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+    will-change: transform, opacity;
+  }
+
+  .nav-wrapper.is-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 悬浮在雨夜车站首图上方时：完全通透，不遮挡夜空 */
+  .nav-wrapper.over-hero {
+    background: linear-gradient(180deg, rgba(8, 16, 24, 0.48) 0%, rgba(8, 16, 24, 0) 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+
+  .nav-inner {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 0.95rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-main);
+    transition: opacity 0.2s ease;
+  }
+
+  .brand:hover {
+    opacity: 0.85;
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-lamp);
+    box-shadow: 0 0 10px var(--accent-lamp);
+    flex-shrink: 0;
+  }
+
+  .brand-drop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .brand:hover .brand-drop {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+
+  .drop-body {
+    fill: #A4CCE8;
+    stroke: var(--accent-rain);
+    stroke-width: 1.4px;
+  }
+
+  .nav-wrapper.over-hero .drop-body,
+  :global(html[data-theme="dark"]) .drop-body {
+    fill: #C6E2F7;
+    stroke: rgba(255, 255, 255, 0.65);
+  }
+
+  .drop-face {
+    fill: #243542;
+  }
+
+  .drop-smile {
+    stroke: #243542;
+    stroke-width: 1.2px;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .brand-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-sub {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    padding-left: 0.15rem;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nav-link {
+    padding: 0.38rem 0.72rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text-main);
+    background: var(--accent-rain-soft);
+  }
+
+  .theme-btn {
+    margin-left: 0.25rem;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .theme-btn:hover {
+    color: var(--text-main);
+    border-color: var(--border-hover);
+    background: var(--accent-rain-soft);
+    transform: rotate(-12deg);
+  }
+
+  .icon-sun {
+    display: none;
+  }
+
+  .icon-moon {
+    display: block;
+  }
+
+  :global(html[data-theme="dark"]) .icon-sun {
+    display: block;
+  }
+
+  :global(html[data-theme="dark"]) .icon-moon {
+    display: none;
+  }
+
+  /* 在雨夜首图上方时的浅白文字态 */
+  .nav-wrapper.over-hero .brand,
+  .nav-wrapper.over-hero .nav-link:hover,
+  .nav-wrapper.over-hero .theme-btn:hover {
+    color: #F4F8FB;
+  }
+
+  .nav-wrapper.over-hero .brand-sub {
+    color: rgba(220, 234, 245, 0.65);
+  }
+
+  .nav-wrapper.over-hero .nav-link {
+    color: rgba(232, 242, 250, 0.82);
+  }
+
+  .nav-wrapper.over-hero .nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-wrapper.over-hero .theme-btn {
+    color: rgba(238, 245, 252, 0.88);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(12, 22, 32, 0.24);
+  }
+
+  .nav-wrapper.over-hero .theme-btn:hover {
+    border-color: rgba(232, 168, 90, 0.65);
+    background: rgba(232, 168, 90, 0.16);
+  }
+
+  @media (max-width: 640px) {
+    .nav-inner {
+      padding: 0.85rem 1.15rem;
+    }
+
+    .brand-sub {
+      display: none;
+    }
+
+    .nav-link {
+      padding: 0.34rem 0.55rem;
+      font-size: 0.84rem;
+    }
+  }
+</style>

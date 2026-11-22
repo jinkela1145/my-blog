@@ -1,0 +1,756 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteConfig } from '../utils/siteConfig';
+import heroStationRain from '../assets/hero-station.jpg';
+import heroStationSnow from '../assets/hero-station-snow.jpg';
+
+const siteConfig = await getSiteConfig();
+
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allCategories = ['全部', ...new Set(allPosts.map((p) => p.data.category))];
+---
+
+<BaseLayout fullBleedHero={true}>
+  <!-- 首屏全屏无人车站封面（3~11月雨夜 / 12~2月雪夜，支持右下角静谧切换预览） -->
+  <section class="station-hero" id="station-hero" data-season="rain" slot="hero" aria-label="首页封面">
+    <div class="hero-media" id="hero-media">
+      <Image
+        src={heroStationRain}
+        alt="雨夜乡间无人车站"
+        width={1920}
+        format="webp"
+        quality={84}
+        loading="eager"
+        fetchpriority="high"
+        class="hero-img hero-img-rain"
+      />
+      <Image
+        src={heroStationSnow}
+        alt="冬日雪夜乡间无人车站"
+        width={1376}
+        format="webp"
+        quality={86}
+        loading="eager"
+        class="hero-img hero-img-snow"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-dim" id="hero-dim" aria-hidden="true"></div>
+    </div>
+
+    <!-- 雨季（3-11月）：极轻的暮色细雨 -->
+    <div class="hero-weather hero-drizzle" aria-hidden="true">
+      {Array.from({ length: 24 }).map((_, i) => (
+        <span
+          class="drizzle-line"
+          style={`left: ${(i * 4.3 + 2) % 100}%; animation-duration: ${1.6 + (i % 5) * 0.34}s; animation-delay: -${(i * 0.29) % 2.5}s; height: ${26 + (i % 4) * 12}px; opacity: ${0.14 + (i % 3) * 0.06};`}
+        />
+      ))}
+    </div>
+
+    <!-- 冬季（12-2月）：轻缓飘落的细雪 -->
+    <div class="hero-weather hero-snow" aria-hidden="true">
+      {Array.from({ length: 34 }).map((_, i) => (
+        <span
+          class="snow-flake"
+          style={`left: ${(i * 3.1 + 1.5) % 100}%; width: ${2 + (i % 4)}px; height: ${2 + (i % 4)}px; animation-duration: ${6.5 + (i % 6) * 1.4}s; animation-delay: -${(i * 0.47) % 8}s; --drift: ${(i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)}px; opacity: ${0.35 + (i % 4) * 0.14};`}
+        />
+      ))}
+    </div>
+
+    <div class="hero-overlay" id="hero-overlay">
+      <div class="hero-copy">
+        <h1 class="hero-brand-title">{siteConfig.siteName}</h1>
+        <p class="hero-tagline">{siteConfig.tagline}</p>
+      </div>
+    </div>
+
+    <a href="#blog-content" class="scroll-cue" id="scroll-cue" aria-label="向上滑动查看文章">
+      <span class="scroll-cue-line" aria-hidden="true"></span>
+      <span class="scroll-cue-text">向下阅读</span>
+    </a>
+
+    <!-- 仅本地开发时显示的雨/雪预览切换；线上构建自动移除，按 12~2 月日期自动切换 -->
+    {import.meta.env.DEV && (
+      <div class="season-switcher" id="season-switcher" role="group" aria-label="季节景象切换">
+        <button type="button" class="season-btn is-active" data-set-season="rain">雨</button>
+        <span class="season-sep" aria-hidden="true">/</span>
+        <button type="button" class="season-btn" data-set-season="snow">雪</button>
+      </div>
+    )}
+
+    <!-- 防闪烁：首帧即按真实月份（12-2月自动下雪）或 URL ?season=snow 切换 -->
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('station-hero');
+        if (!el) return;
+        var params = new URLSearchParams(window.location.search);
+        var querySeason = params.get('season');
+        var month = new Date().getMonth() + 1;
+        var autoSeason = month === 12 || month === 1 || month === 2 ? 'snow' : 'rain';
+        var season = querySeason === 'snow' || querySeason === 'rain' ? querySeason : autoSeason;
+        el.setAttribute('data-season', season);
+      })();
+    </script>
+  </section>
+
+  <!-- 干净安静的文章归档列表 -->
+  <section id="notebook-posts" class="archive-section">
+    <header class="archive-header">
+      <div class="archive-title-group">
+        <h2 class="archive-title">文字与记录</h2>
+        <span class="archive-count">{allPosts.length} 篇</span>
+      </div>
+
+      <div class="category-tabs" id="category-tabs" role="tablist" aria-label="文章分类">
+        {allCategories.map((cat, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class={`cat-tab ${idx === 0 ? 'is-active' : ''}`}
+            data-category={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="posts-list" id="posts-list">
+      {allPosts.map((post) => {
+        const dateStr = post.data.pubDate.toISOString().slice(0, 10).replace(/-/g, '.');
+        return (
+          <article class="rain-card post-entry" data-post-category={post.data.category}>
+            <a href={`/posts/${post.id}`} class="post-entry-link">
+              <div class="post-top-meta">
+                <time class="post-date" datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+                  {dateStr}
+                </time>
+                <span class="meta-sep">·</span>
+                <span class="post-cat">{post.data.category}</span>
+                <span class="meta-sep">·</span>
+                <span class="post-time">约 {post.data.readingTime}</span>
+              </div>
+
+              <h3 class="post-title">{post.data.title}</h3>
+              <p class="post-desc">{post.data.description}</p>
+
+              <div class="post-bottom-row">
+                <div class="tag-list">
+                  {post.data.tags.map((tag) => (
+                    <span class="tag-item">#{tag}</span>
+                  ))}
+                </div>
+                <span class="post-read-more">
+                  <span>阅读</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </span>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 季节景象控制（每年 12 月 - 次年 2 月自动显示下雪，也可点击右下角雨/雪按钮即时预览）
+  const heroSection = document.getElementById('station-hero');
+  const seasonBtns = document.querySelectorAll('[data-set-season]');
+  const seasonSwitcher = document.getElementById('season-switcher');
+
+  function applySeason(season: 'rain' | 'snow') {
+    if (!heroSection) return;
+    heroSection.setAttribute('data-season', season);
+    seasonBtns.forEach((btn) => {
+      const el = btn as HTMLElement;
+      el.classList.toggle('is-active', el.dataset.setSeason === season);
+    });
+    window.dispatchEvent(new CustomEvent('amaoto:season-change', { detail: { season } }));
+  }
+
+  const initialSeason = heroSection?.getAttribute('data-season') === 'snow' ? 'snow' : 'rain';
+  applySeason(initialSeason);
+
+  seasonBtns.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const target = e.currentTarget as HTMLElement;
+      const next = target.dataset.setSeason === 'snow' ? 'snow' : 'rain';
+      applySeason(next);
+    });
+  });
+
+  // 首屏轻视差与上滑柔和渐隐
+  const heroOverlay = document.getElementById('hero-overlay');
+  const scrollCue = document.getElementById('scroll-cue');
+  const heroDim = document.getElementById('hero-dim');
+  const heroMedia = document.getElementById('hero-media');
+
+  let heroTicking = false;
+  function updateHeroParallax() {
+    if (!heroSection) return;
+    const h = heroSection.offsetHeight || window.innerHeight;
+    const progress = Math.min(1, Math.max(0, window.scrollY / h));
+
+    if (heroOverlay) {
+      heroOverlay.style.opacity = String(Math.max(0, 1 - progress * 1.55));
+      heroOverlay.style.transform = `translateY(${(-progress * 32).toFixed(1)}px)`;
+    }
+    if (scrollCue) {
+      scrollCue.style.opacity = String(Math.max(0, 1 - progress * 3));
+    }
+    if (seasonSwitcher) {
+      seasonSwitcher.style.opacity = String(Math.max(0, 1 - progress * 3));
+    }
+    if (heroDim) {
+      heroDim.style.opacity = String((progress * 0.52).toFixed(3));
+    }
+    if (heroMedia) {
+      heroMedia.style.transform = `scale(${(1 + progress * 0.04).toFixed(4)})`;
+    }
+    heroTicking = false;
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!heroTicking) {
+        window.requestAnimationFrame(updateHeroParallax);
+        heroTicking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  // 分类筛选
+  const tabs = document.querySelectorAll('.cat-tab');
+  const entries = document.querySelectorAll('[data-post-category]');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', (e) => {
+      const target = e.currentTarget as HTMLElement;
+      const cat = target.dataset.category;
+
+      tabs.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      target.classList.add('is-active');
+      target.setAttribute('aria-selected', 'true');
+
+      entries.forEach((entry) => {
+        const el = entry as HTMLElement;
+        if (cat === '全部' || el.dataset.postCategory === cat) {
+          el.style.display = 'block';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  /* 全屏无人车站首屏 */
+  .station-hero {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100svh;
+    min-height: 540px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0c1720;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 38% 52%;
+    display: block;
+    transition: opacity 0.9s ease;
+  }
+
+  .hero-img-rain {
+    opacity: 1;
+  }
+
+  .hero-img-snow {
+    opacity: 0;
+  }
+
+  .station-hero[data-season="snow"] .hero-img-rain {
+    opacity: 0;
+  }
+
+  .station-hero[data-season="snow"] .hero-img-snow {
+    opacity: 1;
+  }
+
+  /* 轻盈渐变遮罩：保护右上文字清晰度，完整保留站台与暖灯 */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(8, 16, 24, 0.36) 0%, rgba(8, 16, 24, 0.04) 26%, rgba(8, 16, 24, 0.08) 72%, rgba(10, 18, 25, 0.62) 100%),
+      radial-gradient(ellipse at 74% 38%, rgba(8, 18, 26, 0.38) 0%, transparent 62%);
+    pointer-events: none;
+    transition: background 0.8s ease;
+  }
+
+  .station-hero[data-season="snow"] .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(12, 24, 34, 0.42) 0%, rgba(12, 24, 34, 0.06) 28%, rgba(12, 24, 34, 0.1) 70%, rgba(10, 18, 25, 0.64) 100%),
+      radial-gradient(ellipse at 74% 38%, rgba(14, 28, 40, 0.46) 0%, transparent 62%);
+  }
+
+  .hero-dim {
+    position: absolute;
+    inset: 0;
+    background: #081118;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 雨 / 雪动效层 */
+  .hero-weather {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.8s ease;
+  }
+
+  .hero-drizzle {
+    opacity: 1;
+  }
+
+  .hero-snow {
+    opacity: 0;
+  }
+
+  .station-hero[data-season="snow"] .hero-drizzle {
+    opacity: 0;
+  }
+
+  .station-hero[data-season="snow"] .hero-snow {
+    opacity: 1;
+  }
+
+  .drizzle-line {
+    position: absolute;
+    top: -60px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(206, 228, 244, 0.85));
+    transform: rotate(10deg);
+    animation: hero-rain-fall linear infinite;
+  }
+
+  @keyframes hero-rain-fall {
+    0% {
+      transform: translateY(-60px) translateX(0) rotate(10deg);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translateY(105vh) translateX(-16vh) rotate(10deg);
+      opacity: 0;
+    }
+  }
+
+  .snow-flake {
+    position: absolute;
+    top: -16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(226, 240, 252, 0.4) 70%, transparent 100%);
+    filter: blur(0.35px);
+    animation: hero-snow-fall linear infinite;
+  }
+
+  @keyframes hero-snow-fall {
+    0% {
+      transform: translateY(-16px) translateX(0);
+    }
+    50% {
+      transform: translateY(52vh) translateX(var(--drift));
+    }
+    100% {
+      transform: translateY(104vh) translateX(calc(var(--drift) * 0.4));
+    }
+  }
+
+  .hero-overlay {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 960px;
+    padding: 0 2.2rem;
+    display: flex;
+    justify-content: flex-end;
+    transform: translateY(-7vh);
+    will-change: transform, opacity;
+  }
+
+  .hero-copy {
+    max-width: 460px;
+    text-align: right;
+    color: #F4F8FB;
+  }
+
+  .hero-brand-title {
+    margin: 0 0 0.9rem;
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    color: #FFFFFF;
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  .hero-tagline {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.85;
+    color: rgba(238, 245, 252, 0.9);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  /* 底部安静下滑提示 */
+  .scroll-cue {
+    position: absolute;
+    bottom: 2.1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    color: rgba(236, 244, 250, 0.8);
+    transition: color 0.25s ease;
+  }
+
+  .scroll-cue:hover {
+    color: #E8A85A;
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(to bottom, transparent, currentColor);
+    animation: cue-pulse 2.2s ease-in-out infinite;
+  }
+
+  .scroll-cue-text {
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+    font-weight: 400;
+  }
+
+  @keyframes cue-pulse {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    50% {
+      transform: translateY(5px);
+      opacity: 1;
+    }
+  }
+
+  /* 右下角低调雨/雪切换胶囊 */
+  .season-switcher {
+    position: absolute;
+    right: 1.75rem;
+    bottom: 2rem;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(12, 22, 32, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(236, 244, 250, 0.68);
+    font-size: 0.76rem;
+    transition: border-color 0.25s ease, opacity 0.25s ease;
+  }
+
+  .season-switcher:hover {
+    border-color: rgba(232, 168, 90, 0.5);
+  }
+
+  .season-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 0.12rem 0.28rem;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .season-btn:hover {
+    color: #FFFFFF;
+  }
+
+  .season-btn.is-active {
+    color: #FFE4B5;
+    font-weight: 600;
+  }
+
+  .season-sep {
+    opacity: 0.35;
+    font-size: 0.7rem;
+  }
+
+  /* 归档文章列表 */
+  .archive-section {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .archive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .archive-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+
+  .archive-title {
+    margin: 0;
+    font-size: 1.24rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+  }
+
+  .archive-count {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .category-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .cat-tab {
+    padding: 0.36rem 0.82rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cat-tab:hover {
+    color: var(--text-main);
+    background: var(--accent-rain-soft);
+  }
+
+  .cat-tab.is-active {
+    color: var(--text-main);
+    background: var(--bg-surface-solid);
+    border-color: var(--border-subtle);
+    box-shadow: 0 2px 8px -4px rgba(15, 34, 48, 0.18);
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .post-entry {
+    overflow: hidden;
+  }
+
+  .post-entry::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.35rem;
+    bottom: 1.35rem;
+    width: 2.5px;
+    border-radius: 999px;
+    background: var(--accent-lamp);
+    opacity: 0;
+    transform: scaleY(0.5);
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .post-entry:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .post-entry:hover::before {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+
+  .post-entry-link {
+    display: block;
+    padding: 1.65rem 1.9rem;
+  }
+
+  .post-top-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.48rem;
+    margin-bottom: 0.72rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .post-date {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    letter-spacing: 0.03em;
+  }
+
+  .post-cat {
+    color: var(--accent-rain);
+    font-weight: 500;
+  }
+
+  .meta-sep {
+    opacity: 0.55;
+  }
+
+  .post-title {
+    margin: 0 0 0.62rem;
+    font-size: 1.18rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-main);
+    transition: color 0.2s ease;
+  }
+
+  .post-entry:hover .post-title {
+    color: var(--accent-rain);
+  }
+
+  :global(html[data-theme="dark"]) .post-entry:hover .post-title {
+    color: var(--accent-lamp);
+  }
+
+  .post-desc {
+    margin: 0 0 1.15rem;
+    font-size: 0.91rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .post-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .tag-item {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .post-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .post-read-more .arrow {
+    transition: transform 0.22s ease;
+  }
+
+  .post-entry:hover .post-read-more {
+    color: var(--accent-lamp);
+  }
+
+  .post-entry:hover .post-read-more .arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 768px) {
+    .hero-overlay {
+      justify-content: center;
+      padding: 0 1.4rem;
+      transform: translateY(-3vh);
+    }
+
+    .hero-copy {
+      text-align: center;
+    }
+
+    .season-switcher {
+      right: 1rem;
+      bottom: 1.15rem;
+    }
+
+    .post-entry-link {
+      padding: 1.35rem 1.35rem;
+    }
+
+    .post-title {
+      font-size: 1.08rem;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+{
+  "name": "kawaii-pixel-diary-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cf:login": "wrangler login",
+    "cf:dev": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "^7.4.10",
+    "canvas-confetti": "^1.9.3"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.6.4",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.166.0"
+  }
+}

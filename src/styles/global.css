@@ -1,0 +1,310 @@
+:root {
+  /* 浅色模式：阴雨天微蓝纸面 × 远处暖灯 */
+  --bg-main: #EEF3F7;
+  --bg-surface: rgba(255, 255, 255, 0.8);
+  --bg-surface-solid: #FFFFFF;
+  --bg-subtle: rgba(224, 234, 242, 0.72);
+  --bg-nav: rgba(238, 243, 247, 0.82);
+
+  --text-main: #1E2C36;
+  --text-secondary: #526573;
+  --text-muted: #8496A4;
+
+  --border-subtle: rgba(30, 52, 68, 0.09);
+  --border-hover: rgba(79, 125, 158, 0.32);
+
+  --accent-rain: #4F7D9E;
+  --accent-rain-soft: rgba(79, 125, 158, 0.11);
+  --accent-lamp: #C78034;
+  --accent-lamp-soft: rgba(199, 128, 52, 0.12);
+
+  --shadow-soft: 0 12px 32px -18px rgba(15, 34, 48, 0.16), 0 2px 6px rgba(15, 34, 48, 0.04);
+  --shadow-hover: 0 18px 38px -18px rgba(15, 34, 48, 0.24), 0 4px 10px rgba(15, 34, 48, 0.06);
+
+  --radius-card: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+}
+
+html[data-theme="dark"] {
+  /* 深色模式：雨夜无人车站 × 暖琥珀路灯 */
+  --bg-main: #0D161D;
+  --bg-surface: rgba(20, 32, 41, 0.76);
+  --bg-surface-solid: #142029;
+  --bg-subtle: rgba(28, 44, 56, 0.68);
+  --bg-nav: rgba(13, 22, 29, 0.8);
+
+  --text-main: #E6EFF5;
+  --text-secondary: #9CB0BF;
+  --text-muted: #657A8A;
+
+  --border-subtle: rgba(182, 210, 230, 0.1);
+  --border-hover: rgba(232, 168, 90, 0.35);
+
+  --accent-rain: #7DB0D4;
+  --accent-rain-soft: rgba(125, 176, 212, 0.14);
+  --accent-lamp: #E8A85A;
+  --accent-lamp-soft: rgba(232, 168, 90, 0.14);
+
+  --shadow-soft: 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --shadow-hover: 0 20px 44px -18px rgba(0, 0, 0, 0.78);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-rain);
+  outline-offset: 2px;
+}
+
+/* 主阅读容器 */
+.page-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 0 1.75rem 4.5rem;
+}
+
+/* 首页雨夜封面下方平滑升起的内容区 */
+.content-curtain {
+  position: relative;
+  z-index: 2;
+  background-color: var(--bg-main);
+  background-image: radial-gradient(circle at 50% 0%, var(--accent-rain-soft), transparent 48%);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -24px 60px rgba(6, 12, 18, 0.45);
+  padding-top: 4.8rem;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* 静谧磨砂卡片 */
+.rain-card {
+  position: relative;
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease,
+    background-color 0.25s ease;
+}
+
+/* 正文排版 (Editorial Prose) */
+.editorial-prose {
+  line-height: 1.95;
+  font-size: 1.01rem;
+  letter-spacing: 0.01em;
+  color: var(--text-main);
+}
+
+.editorial-prose p {
+  margin: 1.25rem 0;
+}
+
+.editorial-prose h2 {
+  position: relative;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-left: 0.9rem;
+  font-size: 1.24rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.editorial-prose h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.24em;
+  bottom: 0.24em;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-lamp), var(--accent-rain));
+}
+
+.editorial-prose h3 {
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent-rain);
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  padding-left: 1.35rem;
+  margin: 1.1rem 0;
+}
+
+.editorial-prose li {
+  margin: 0.48rem 0;
+}
+
+.editorial-prose a {
+  color: var(--accent-rain);
+  text-decoration: underline;
+  text-decoration-color: var(--border-hover);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.editorial-prose a:hover {
+  color: var(--accent-lamp);
+}
+
+.editorial-prose blockquote {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.25rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-lamp);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.editorial-prose pre {
+  padding: 1.15rem 1.3rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+  font-size: 0.87rem;
+  line-height: 1.68;
+}
+
+html[data-theme="dark"] .editorial-prose pre.astro-code,
+html[data-theme="dark"] .editorial-prose pre.astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+.editorial-prose code:not(pre code) {
+  padding: 0.14rem 0.44rem;
+  border-radius: 6px;
+  background: var(--accent-rain-soft);
+  color: var(--accent-rain);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 0.86em;
+}
+
+/* 轻柔雨滴水波涟漪 & 微光点击特效 */
+.rain-ripple {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ripple-color, var(--accent-rain));
+  transform: translate(-50%, -50%) scale(0.35);
+  opacity: 0.65;
+  animation: drop-ripple 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.rain-ripple.outer {
+  animation-duration: 0.92s;
+  animation-delay: 0.08s;
+  opacity: 0;
+  animation-name: drop-ripple-outer;
+}
+
+.rain-glint {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 0.72rem;
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(232, 168, 90, 0.45);
+  animation: glint-drift 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes drop-ripple {
+  0% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.4);
+  }
+}
+
+@keyframes drop-ripple-outer {
+  0% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.8);
+  }
+}
+
+@keyframes glint-drift {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 14px)) scale(0.75);
+  }
+}
+
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 0 1.15rem 3.5rem;
+  }
+
+  .content-curtain {
+    padding-top: 2.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

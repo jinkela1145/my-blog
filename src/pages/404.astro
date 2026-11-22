@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteConfig } from '../utils/siteConfig';
+
+const siteConfig = await getSiteConfig();
+---
+
+<BaseLayout title={`页面走丢了 · ${siteConfig.siteName}`}>
+  <section class="rain-card not-found">
+    <p class="nf-code">404</p>
+    <h1 class="nf-title">这一站好像还没建好</h1>
+    <p class="nf-desc">你要找的页面可能已经移走了，或者根本没存在过。</p>
+    <a href="/" class="nf-back">← 回到首页</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 560px;
+    margin: 3.5rem auto 2rem;
+    padding: 3rem 2.2rem;
+    text-align: center;
+  }
+
+  .nf-code {
+    margin: 0 0 0.6rem;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 2.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--accent-lamp);
+  }
+
+  .nf-title {
+    margin: 0 0 0.8rem;
+    font-size: 1.28rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .nf-desc {
+    margin: 0 0 1.8rem;
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .nf-back {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.48rem 1.15rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-solid);
+    color: var(--text-main);
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .nf-back:hover {
+    border-color: var(--border-hover);
+    color: var(--accent-lamp);
+    transform: translateY(-1px);
+  }
+</style>

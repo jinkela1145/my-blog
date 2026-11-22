@@ -1,0 +1,176 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteConfig } from '../../utils/siteConfig';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const siteConfig = await getSiteConfig();
+const dateStr = post.data.pubDate.toISOString().slice(0, 10).replace(/-/g, '.');
+---
+
+<BaseLayout title={`${post.data.title} · ${siteConfig.siteName}`} description={post.data.description}>
+  <article class="rain-card article-sheet">
+    <div class="sheet-topbar">
+      <a href="/#notebook-posts" class="back-link">← 返回列表</a>
+      <span class="sheet-cat">{post.data.category}</span>
+    </div>
+
+    <div class="sheet-content">
+      <header class="sheet-header">
+        <div class="sheet-meta-row">
+          <time class="mono-meta" datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+            {dateStr}
+          </time>
+          <span class="meta-sep">·</span>
+          <span>{post.data.weather}</span>
+          <span class="meta-sep">·</span>
+          <span>阅读约 {post.data.readingTime}</span>
+        </div>
+
+        <h1 class="sheet-title">{post.data.title}</h1>
+        <p class="sheet-desc">{post.data.description}</p>
+      </header>
+
+      <div class="editorial-prose">
+        <Content />
+      </div>
+
+      <footer class="sheet-footer">
+        <div class="tag-row">
+          {post.data.tags.map((t) => (
+            <span class="tag-chip">#{t}</span>
+          ))}
+        </div>
+        <a href="/#notebook-posts" class="back-link">← 回到文章列表</a>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-sheet {
+    max-width: 780px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .sheet-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.95rem 2.2rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    font-size: 0.84rem;
+  }
+
+  .back-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: var(--accent-lamp);
+  }
+
+  .sheet-cat {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent-rain);
+  }
+
+  .sheet-content {
+    padding: 2.35rem 2.5rem 2.75rem;
+  }
+
+  .sheet-header {
+    padding-bottom: 1.65rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sheet-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .mono-meta {
+    font-family: "JetBrains Mono", Consolas, monospace;
+  }
+
+  .meta-sep {
+    opacity: 0.55;
+  }
+
+  .sheet-title {
+    margin: 0 0 0.85rem;
+    font-size: 1.68rem;
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+  }
+
+  .sheet-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.78;
+  }
+
+  .sheet-footer {
+    margin-top: 2.8rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.84rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-chip {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.76rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-rain-soft);
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 720px) {
+    .sheet-topbar {
+      padding: 0.85rem 1.3rem;
+    }
+
+    .sheet-content {
+      padding: 1.65rem 1.35rem 2.1rem;
+    }
+
+    .sheet-title {
+      font-size: 1.36rem;
+    }
+  }
+</style>

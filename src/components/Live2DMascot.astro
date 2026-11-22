@@ -1,0 +1,340 @@
+---
+---
+
+<aside class="mascot-dock" id="mascot-dock" aria-label="看板娘互动区">
+  <!-- 气泡对话框 -->
+  <div class="mascot-bubble crisp-box" id="mascot-bubble">
+    <span id="mascot-speech">主人你好呀~ 戳戳我耳朵或者喂我吃草莓吧！🍓</span>
+  </div>
+
+  <!-- 看板娘主舞台：既包含即开即用的 SVG 眼神跟随看板娘，也预留了真实 Live2D 挂载容器 -->
+  <div class="mascot-stage crisp-box" id="mascot-stage">
+    <div class="mascot-toolbar">
+      <button type="button" class="mini-action" data-action="pat" title="摸摸头">🤚 摸头</button>
+      <button type="button" class="mini-action" data-action="feed" title="投喂草莓">🍓 投喂</button>
+      <button type="button" class="mini-action" data-action="live2d" title="开启真实 Live2D 模型">✨ 切换 Live2D</button>
+      <button type="button" class="mini-action" id="minimize-mascot" title="收起看板娘">➖</button>
+    </div>
+
+    <!-- 真实 Live2D Canvas 容器（按需懒加载 oh-my-live2d 或 Cubism SDK） -->
+    <div id="live2d-mount-slot" class="live2d-slot" hidden></div>
+
+    <!-- 默认超萌矢量互动看板娘（Momo 兔耳娘，支持眼睛跟随鼠标、眨眼、害羞脸红） -->
+    <div id="svg-mascot-wrap" class="svg-mascot-wrap">
+      <svg viewBox="0 0 180 185" class="mascot-svg" id="mascot-svg">
+        <!-- 兔耳朵 -->
+        <g class="ears" id="mascot-ears">
+          <ellipse cx="58" cy="40" rx="16" ry="34" transform="rotate(-14 58 40)" fill="#FFF0F5" stroke="#3A252C" stroke-width="4" />
+          <ellipse cx="58" cy="42" rx="8" ry="22" transform="rotate(-14 58 42)" fill="#FF9EBB" />
+          <ellipse cx="122" cy="40" rx="16" ry="34" transform="rotate(14 122 40)" fill="#FFF0F5" stroke="#3A252C" stroke-width="4" />
+          <ellipse cx="122" cy="42" rx="8" ry="22" transform="rotate(14 122 42)" fill="#FF9EBB" />
+        </g>
+
+        <!-- 身体与小斗篷 -->
+        <path d="M46 142 C46 118, 134 118, 134 142 L142 176 L38 176 Z" fill="#FF70A6" stroke="#3A252C" stroke-width="4" stroke-linejoin="round" />
+        <circle cx="90" cy="148" r="7" fill="#FFD166" stroke="#3A252C" stroke-width="3" />
+
+        <!-- 脸部轮廓 -->
+        <rect x="36" y="56" width="108" height="84" rx="42" fill="#FFF9F5" stroke="#3A252C" stroke-width="4" />
+
+        <!-- 刘海装饰发卡 -->
+        <path d="M42 84 Q65 62 90 78 Q115 62 138 84" fill="none" stroke="#3A252C" stroke-width="4" stroke-linecap="round" />
+        <circle cx="128" cy="75" r="8" fill="#FFD166" stroke="#3A252C" stroke-width="3" />
+        <circle cx="115" cy="70" r="5" fill="#70D6B8" stroke="#3A252C" stroke-width="2.5" />
+
+        <!-- 腮红 -->
+        <ellipse cx="56" cy="108" rx="10" ry="5.5" fill="#FF85B3" opacity="0.65" id="blush-left" />
+        <ellipse cx="124" cy="108" rx="10" ry="5.5" fill="#FF85B3" opacity="0.65" id="blush-right" />
+
+        <!-- 眼睛（支持跟随鼠标移动瞳孔） -->
+        <g id="eyes-open">
+          <circle cx="67" cy="97" r="10" fill="#FFFFFF" stroke="#3A252C" stroke-width="3.5" />
+          <circle cx="113" cy="97" r="10" fill="#FFFFFF" stroke="#3A252C" stroke-width="3.5" />
+          <g id="pupils">
+            <circle cx="67" cy="97" r="5.5" fill="#3A252C" />
+            <circle cx="65" cy="94.5" r="2" fill="#FFFFFF" />
+            <circle cx="113" cy="97" r="5.5" fill="#3A252C" />
+            <circle cx="111" cy="94.5" r="2" fill="#FFFFFF" />
+          </g>
+        </g>
+
+        <!-- 开心眯眯眼（摸头时显示） -->
+        <g id="eyes-happy" style="display: none;">
+          <path d="M57 97 Q67 86 77 97" fill="none" stroke="#3A252C" stroke-width="4" stroke-linecap="round" />
+          <path d="M103 97 Q113 86 123 97" fill="none" stroke="#3A252C" stroke-width="4" stroke-linecap="round" />
+        </g>
+
+        <!-- 猫猫嘴 ω -->
+        <path d="M82 110 Q86 116 90 110 Q94 116 98 110" fill="none" stroke="#3A252C" stroke-width="3.5" stroke-linecap="round" />
+
+        <!-- 浮动小爱心 -->
+        <text x="142" y="54" font-size="20" id="mascot-heart" opacity="0">💖</text>
+      </svg>
+      <div class="mascot-name-bar">
+        <span>🐾 看板娘 · 团子 Momo</span>
+        <span class="mascot-status-pill" id="mascot-mode-badge">互动模式</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最小化后的小浮球 -->
+  <button type="button" id="restore-mascot" class="sharp-btn primary restore-mascot-btn" hidden>
+    🐰 召唤看板娘 Momo
+  </button>
+</aside>
+
+<script>
+  const speechEl = document.getElementById('mascot-speech');
+  const pupils = document.getElementById('pupils');
+  const eyesOpen = document.getElementById('eyes-open');
+  const eyesHappy = document.getElementById('eyes-happy');
+  const heartEl = document.getElementById('mascot-heart');
+  const svgWrap = document.getElementById('svg-mascot-wrap');
+  const live2dSlot = document.getElementById('live2d-mount-slot');
+  const modeBadge = document.getElementById('mascot-mode-badge');
+  const stageEl = document.getElementById('mascot-stage');
+  const bubbleEl = document.getElementById('mascot-bubble');
+  const minimizeBtn = document.getElementById('minimize-mascot');
+  const restoreBtn = document.getElementById('restore-mascot');
+
+  const lines = {
+    pat: [
+      '呜哇~ 头顶要被摸秃啦，不过好舒服嘿嘿 💖',
+      '哼哼，今天写代码没有 Bug，奖励你摸一下兔耳朵！✨',
+      '贴贴！你也是来翻看今天的手账笔记的吗？📒',
+    ],
+    feed: [
+      '啊呜一口草莓大福！甜度超标警告 🍓✨',
+      '嚼嚼嚼… 补充糖分完毕，看板娘干劲 200%！🍰',
+      '谢谢投喂！偷偷告诉你，底下访客小票可以盖章撒花哦~ 🎉',
+    ],
+    click: [
+      '盯—— 我看到你的鼠标在乱晃咯 👀',
+      '试试点上面「随手翻一页」看看今天会抽到什么便签吧 ✨',
+      '想换成真正的 Live2D `.model3.json` 角色？点我头上的「✨ 切换 Live2D」试试！',
+    ],
+  };
+
+  function say(text: string) {
+    if (!speechEl) return;
+    speechEl.textContent = text;
+    bubbleEl?.animate(
+      [
+        { transform: 'scale(0.92) translateY(4px)' },
+        { transform: 'scale(1.03) translateY(-2px)' },
+        { transform: 'scale(1) translateY(0)' },
+      ],
+      { duration: 280, easing: 'ease-out' }
+    );
+  }
+
+  function triggerHappyReaction() {
+    if (eyesOpen && eyesHappy && heartEl) {
+      eyesOpen.style.display = 'none';
+      eyesHappy.style.display = 'block';
+      heartEl.setAttribute('opacity', '1');
+      setTimeout(() => {
+        eyesOpen.style.display = 'block';
+        eyesHappy.style.display = 'none';
+        heartEl.setAttribute('opacity', '0');
+      }, 1400);
+    }
+  }
+
+  // 眼睛跟随鼠标
+  window.addEventListener('mousemove', (e) => {
+    if (!pupils || !svgWrap) return;
+    const rect = svgWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = Math.max(-4.5, Math.min(4.5, (e.clientX - cx) / 45));
+    const dy = Math.max(-3.5, Math.min(3.5, (e.clientY - cy) / 45));
+    pupils.setAttribute('transform', `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`);
+  });
+
+  svgWrap?.addEventListener('click', () => {
+    const list = lines.click;
+    say(list[Math.floor(Math.random() * list.length)]);
+    triggerHappyReaction();
+  });
+
+  // 顶部快捷互动按钮
+  let live2dLoaded = false;
+
+  document.querySelectorAll('.mini-action').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const action = (e.currentTarget as HTMLElement).dataset.action;
+
+      if (action === 'pat') {
+        const list = lines.pat;
+        say(list[Math.floor(Math.random() * list.length)]);
+        triggerHappyReaction();
+      } else if (action === 'feed') {
+        const list = lines.feed;
+        say(list[Math.floor(Math.random() * list.length)]);
+        triggerHappyReaction();
+      } else if (action === 'live2d') {
+        if (!live2dLoaded) {
+          say('正在通过 CDN 召唤真实 Live2D 看板娘引擎 (oh-my-live2d)，请稍候 1~2 秒~ 🪄');
+          try {
+            // 动态按需从 CDN 加载 oh-my-live2d，零首屏负担！
+            // 用户也可以随时把 models 里的 path 替换成自己的 /models/xxx/xxx.model3.json
+            const oml2dModule = await import(/* @vite-ignore */ 'https://unpkg.com/oh-my-live2d@latest/dist/index.js');
+            const loadOml2d = oml2dModule.loadOml2d || (window as any).OML2D?.loadOml2d;
+            if (typeof loadOml2d === 'function') {
+              loadOml2d({
+                dockedPosition: 'right',
+                models: [
+                  {
+                    path: 'https://model.oml2d.com/Pio/model.json',
+                    scale: 0.35,
+                    position: [0, 35],
+                    stageStyle: {
+                      height: 290,
+                    },
+                  },
+                ],
+              });
+              live2dLoaded = true;
+              if (modeBadge) modeBadge.textContent = 'Live2D 已激活';
+              say('🎉 真实 Live2D 模型召唤成功！以后只需把模型放到 public/models/ 目录就能换任意老婆啦！');
+            } else {
+              throw new Error('OML2D loader not found');
+            }
+          } catch {
+            say('💡 当前网络未连接外网 CDN，已为你保留原生兔耳娘 Momo！上线后或放入本地 public/models 即可直接渲染 Live2D~');
+          }
+        } else {
+          say('✨ Live2D 引擎已经在页面右下角运行啦！');
+        }
+      }
+    });
+  });
+
+  minimizeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (stageEl) stageEl.hidden = true;
+    if (bubbleEl) bubbleEl.hidden = true;
+    if (restoreBtn) restoreBtn.hidden = false;
+  });
+
+  restoreBtn?.addEventListener('click', () => {
+    if (stageEl) stageEl.hidden = false;
+    if (bubbleEl) bubbleEl.hidden = false;
+    if (restoreBtn) restoreBtn.hidden = true;
+    say('哒哒！Momo 又满血复活回到桌角陪你啦~ 🍓');
+  });
+</script>
+
+<style>
+  .mascot-dock {
+    position: fixed;
+    right: 1.35rem;
+    bottom: 1.25rem;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+    max-width: 240px;
+  }
+
+  .mascot-bubble {
+    padding: 0.7rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.45;
+    background: var(--accent-butter-soft);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
+  .mascot-stage {
+    width: 225px;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  .mascot-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem;
+    padding: 0.4rem 0.5rem;
+    background: var(--bg-subtle);
+    border-bottom: 2px solid var(--border-ink);
+  }
+
+  .mini-action {
+    border: 1.5px solid var(--border-ink);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-radius: 3px;
+    padding: 0.2rem 0.42rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+
+  .mini-action:hover {
+    background: var(--accent-pink-soft);
+    transform: translateY(-1px);
+  }
+
+  .svg-mascot-wrap {
+    cursor: pointer;
+    padding: 0.35rem 0.65rem 0.6rem;
+    text-align: center;
+    user-select: none;
+  }
+
+  .mascot-svg {
+    width: 155px;
+    height: 155px;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .svg-mascot-wrap:hover .mascot-svg {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+
+  .mascot-name-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding-top: 0.25rem;
+    border-top: 1.5px dashed var(--border-ink);
+  }
+
+  .mascot-status-pill {
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    background: var(--accent-mint-soft);
+    border: 1.5px solid var(--border-ink);
+    font-size: 0.68rem;
+  }
+
+  .restore-mascot-btn {
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 768px) {
+    .mascot-dock {
+      right: 0.75rem;
+      bottom: 0.75rem;
+      max-width: 190px;
+    }
+    .mascot-stage {
+      width: 185px;
+    }
+    .mascot-svg {
+      width: 120px;
+      height: 120px;
+    }
+  }
+</style>
