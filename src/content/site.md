@@ -19,7 +19,7 @@ tabBackDurationMs: 2600
 
 # 页脚网络状态信息（真实检测连接延迟、协议与节点信息）
 showNetworkInfo: true
-supportedProtocols: "HTTP/2 · HTTP/3 (QUIC)"
+supportedProtocols: "HTTP/2 · HTTP/3 (QUIC) · IPv6"
 recommendQuic: true
 
 # 页脚「今天第 N 位路过这里的人」访客统计（配置 Cloudflare D1 数据库并接入 /api/visitor/today 后改为 true）

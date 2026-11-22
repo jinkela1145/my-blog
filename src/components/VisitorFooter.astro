@@ -38,26 +38,51 @@ const siteConfig = await getSiteConfig();
       data-supported-protocols={siteConfig.supportedProtocols}
       data-recommend-quic={siteConfig.recommendQuic ? 'true' : 'false'}
     >
-      <div class="net-metrics">
-        <span class="net-item">
-          <span class="net-dot" id="net-status-dot" aria-hidden="true"></span>
-          <span>延迟 <strong id="net-rtt">—</strong></span>
-        </span>
-        <span class="footer-sep">·</span>
-        <span class="net-item">
-          <span id="net-node-label">节点</span>
-          <strong id="net-node-val">检测中…</strong>
-        </span>
-        <span class="footer-sep">·</span>
-        <span class="net-item">
-          <span>当前</span>
-          <strong id="net-proto-val">检测中…</strong>
-        </span>
-        <span class="footer-sep">·</span>
-        <span class="net-item">
-          <span>支持</span>
-          <strong id="net-supported-val">{siteConfig.supportedProtocols}</strong>
-        </span>
+      <div class="net-row">
+        <div class="net-metrics">
+          <span class="net-item">
+            <span class="net-dot" id="net-status-dot" aria-hidden="true"></span>
+            <span>延迟 <strong id="net-rtt">—</strong></span>
+          </span>
+          <span class="footer-sep">·</span>
+          <span class="net-item">
+            <span id="net-node-label">节点</span>
+            <strong id="net-node-val">检测中…</strong>
+          </span>
+          <span class="footer-sep">·</span>
+          <span class="net-item">
+            <span>当前</span>
+            <strong id="net-proto-val">检测中…</strong>
+          </span>
+          <span class="footer-sep">·</span>
+          <span class="net-item">
+            <span>支持</span>
+            <strong id="net-supported-val">{siteConfig.supportedProtocols}</strong>
+          </span>
+        </div>
+
+        <div class="net-badges" aria-label="站点网络特性认证">
+          <a
+            href={`https://http3check.net/?host=${encodeURIComponent(siteConfig.domain || 'amaoto.me')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="net-badge badge-h3"
+            title="前往 HTTP3Check.net 验证本站 HTTP/3 (QUIC) 支持"
+          >
+            <span class="badge-key">HTTP/3</span>
+            <span class="badge-val">QUIC</span>
+          </a>
+          <a
+            href={`https://ready.chair6.net/?url=${encodeURIComponent(siteConfig.domain || 'amaoto.me')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="net-badge badge-v6"
+            title="验证本站 IPv6 双栈支持"
+          >
+            <span class="badge-key">IPv6</span>
+            <span class="badge-val">Ready</span>
+          </a>
+        </div>
       </div>
 
       <p class="net-quic-tip" id="net-quic-tip" hidden></p>
@@ -335,7 +360,15 @@ const siteConfig = await getSiteConfig();
     border-top: 1px dashed var(--border-subtle);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.55rem;
+  }
+
+  .net-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
   }
 
   .net-metrics {
@@ -345,6 +378,58 @@ const siteConfig = await getSiteConfig();
     gap: 0.45rem 0.6rem;
     font-size: 0.75rem;
     color: var(--text-muted);
+  }
+
+  .net-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .net-badge {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.68rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .net-badge:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+  }
+
+  .badge-key {
+    padding: 0.28rem 0.46rem;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .badge-val {
+    padding: 0.28rem 0.48rem;
+    font-weight: 600;
+  }
+
+  .badge-h3 .badge-val {
+    background: rgba(95, 168, 138, 0.16);
+    color: #469072;
+  }
+
+  :global(html[data-theme="dark"]) .badge-h3 .badge-val {
+    background: rgba(95, 168, 138, 0.2);
+    color: #82C9AC;
+  }
+
+  .badge-v6 .badge-val {
+    background: var(--accent-rain-soft);
+    color: var(--accent-rain);
   }
 
   .net-item {

@@ -28,7 +28,7 @@ const site = defineCollection({
     tabBackTitle: z.string().default('欢迎回来呀 (◍•ᴗ•◍)♡'),
     tabBackDurationMs: z.number().int().min(500).max(15000).default(2600),
     showNetworkInfo: z.boolean().default(true),
-    supportedProtocols: z.string().default('HTTP/2 · HTTP/3 (QUIC)'),
+    supportedProtocols: z.string().default('HTTP/2 · HTTP/3 (QUIC) · IPv6'),
     recommendQuic: z.boolean().default(true),
     enableVisitorCounter: z.boolean().default(false),
   }),

@@ -21,7 +21,7 @@ const FALLBACK_SITE_CONFIG: SiteConfig = {
   tabBackTitle: '欢迎回来呀 (◍•ᴗ•◍)♡',
   tabBackDurationMs: 2600,
   showNetworkInfo: true,
-  supportedProtocols: 'HTTP/2 · HTTP/3 (QUIC)',
+  supportedProtocols: 'HTTP/2 · HTTP/3 (QUIC) · IPv6',
   recommendQuic: true,
   enableVisitorCounter: false,
 };
