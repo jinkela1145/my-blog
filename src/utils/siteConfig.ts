@@ -17,7 +17,7 @@ const FALLBACK_SITE_CONFIG: SiteConfig = {
   siteName: 'xxx的小站',
   domain: 'amaoto.me',
   tagline: '种一棵树最好的时间是十年前，其次是当下。',
-  tabAwayTitle: '再多看看嘛，外面在下雨呢 (´･ω･`)',
+  tabAwayTitle: '再回来看看嘛',
   tabBackTitle: '欢迎回来呀 (◍•ᴗ•◍)♡',
   tabBackDurationMs: 2600,
   showNetworkInfo: true,

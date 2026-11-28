@@ -1,8 +1,3 @@
-# robots.txt for https://amaoto.me
-
-# =========================================================
-# 1. 允许搜索 + 允许 AI 训练：Google、xAI (Grok)、DeepSeek
-# =========================================================
 User-agent: Googlebot
 User-agent: Google-Extended
 User-agent: GoogleOther
@@ -21,9 +16,9 @@ User-agent: DeepSeekBot
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-# =========================================================
-# 2. 传统与通用搜索引擎：允许搜索收录，禁止用于 AI 模型训练
-# =========================================================
+User-agent: QwenBot
+User-agent: Qwen-User
+User-agent: TongyiBot
 User-agent: Bingbot
 User-agent: Slurp
 User-agent: DuckDuckBot
@@ -34,9 +29,6 @@ User-agent: PerplexityBot
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
-# =========================================================
-# 3. 完全禁止搜索与 AI 训练：Anthropic、OpenAI、Kimi、GLM
-# =========================================================
 User-agent: ClaudeBot
 User-agent: Claude-SearchBot
 User-agent: Claude-User
@@ -64,9 +56,6 @@ User-agent: GLM-Bot
 Content-Signal: search=no, ai-input=no, ai-train=no
 Disallow: /
 
-# =========================================================
-# 4. 其它纯 AI 训练语料爬虫：禁止抓取用于训练（保留搜索爬虫）
-# =========================================================
 User-agent: CCBot
 User-agent: Bytespider
 User-agent: Meta-ExternalAgent
@@ -82,9 +71,6 @@ User-agent: omgili
 Content-Signal: search=no, ai-train=no
 Disallow: /
 
-# =========================================================
-# 5. 默认规则：其它所有爬虫仅允许搜索，禁止用于 AI 训练
-# =========================================================
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /

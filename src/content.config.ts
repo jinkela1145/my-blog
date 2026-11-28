@@ -24,7 +24,7 @@ const site = defineCollection({
     siteName: z.string().default('xxx的小站'),
     domain: z.string().default('amaoto.me'),
     tagline: z.string().default('种一棵树最好的时间是十年前，其次是当下。'),
-    tabAwayTitle: z.string().default('再多看看嘛，外面在下雨呢 (´･ω･`)'),
+    tabAwayTitle: z.string().default('再回来看看嘛'),
     tabBackTitle: z.string().default('欢迎回来呀 (◍•ᴗ•◍)♡'),
     tabBackDurationMs: z.number().int().min(500).max(15000).default(2600),
     showNetworkInfo: z.boolean().default(true),
