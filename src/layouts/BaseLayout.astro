@@ -130,6 +130,114 @@ const {
       window.addEventListener('focus', handleReturn);
     </script>
 
+    <!-- 代码块直接编辑参数 + 一键复制 / 还原 -->
+    <script>
+      function initEditableCodeBlocks() {
+        const pres = document.querySelectorAll('.editorial-prose pre');
+        pres.forEach((pre) => {
+          if (pre.parentElement?.classList.contains('code-block-wrap')) return;
+          const preEl = pre as HTMLElement;
+          const codeEl = (preEl.querySelector('code') || preEl) as HTMLElement;
+          const lang = (preEl.dataset.language || 'code').toLowerCase();
+
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block-wrap';
+          preEl.parentNode?.insertBefore(wrap, preEl);
+
+          const toolbar = document.createElement('div');
+          toolbar.className = 'code-toolbar';
+          toolbar.innerHTML = `
+            <div class="code-toolbar-left">
+              <span class="code-lang">${lang}</span>
+              <span class="code-hint">点击代码可直接修改参数</span>
+            </div>
+            <div class="code-toolbar-right">
+              <button type="button" class="code-btn code-reset-btn" hidden>还原</button>
+              <button type="button" class="code-btn code-copy-btn">复制</button>
+            </div>
+          `;
+
+          wrap.appendChild(toolbar);
+          wrap.appendChild(preEl);
+
+          const initialHTML = codeEl.innerHTML;
+          const getCodeText = () => codeEl.innerText.replace(/\r\n/g, '\n').replace(/\n$/, '');
+          const initialText = getCodeText();
+
+          // 开启纯文本内联编辑（兼容不支持 plaintext-only 的浏览器）
+          codeEl.setAttribute('spellcheck', 'false');
+          codeEl.setAttribute('autocorrect', 'off');
+          codeEl.setAttribute('autocapitalize', 'off');
+          codeEl.contentEditable = 'plaintext-only';
+          if (codeEl.contentEditable !== 'plaintext-only') {
+            codeEl.contentEditable = 'true';
+            codeEl.addEventListener('paste', (e) => {
+              e.preventDefault();
+              const text = e.clipboardData?.getData('text/plain') || '';
+              document.execCommand('insertText', false, text);
+            });
+          }
+
+          const hintEl = toolbar.querySelector('.code-hint') as HTMLElement | null;
+          const resetBtn = toolbar.querySelector('.code-reset-btn') as HTMLButtonElement | null;
+          const copyBtn = toolbar.querySelector('.code-copy-btn') as HTMLButtonElement | null;
+
+          function syncDirtyState() {
+            const dirty = getCodeText() !== initialText;
+            wrap.classList.toggle('is-modified', dirty);
+            if (resetBtn) resetBtn.hidden = !dirty;
+            if (hintEl) {
+              hintEl.textContent = dirty ? '● 已修改（复制即为当前内容）' : '点击代码可直接修改参数';
+            }
+          }
+
+          codeEl.addEventListener('input', syncDirtyState);
+
+          codeEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              document.execCommand('insertText', false, '  ');
+            } else if (e.key === 'Escape') {
+              codeEl.blur();
+            }
+          });
+
+          resetBtn?.addEventListener('click', () => {
+            codeEl.innerHTML = initialHTML;
+            syncDirtyState();
+          });
+
+          let copyTimer: number | null = null;
+          copyBtn?.addEventListener('click', async () => {
+            const text = getCodeText();
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            if (copyBtn) {
+              copyBtn.textContent = '✓ 已复制';
+              copyBtn.classList.add('is-copied');
+              if (copyTimer !== null) window.clearTimeout(copyTimer);
+              copyTimer = window.setTimeout(() => {
+                copyBtn.textContent = '复制';
+                copyBtn.classList.remove('is-copied');
+              }, 1600);
+            }
+          });
+        });
+      }
+
+      initEditableCodeBlocks();
+    </script>
+
     <!-- 轻柔雨滴涟漪 & 季节可爱微光点击特效 -->
     <script>
       const cuteMode = document.body.dataset.cuteClicks === 'true';
@@ -146,6 +254,7 @@ const {
       }
 
       window.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement | null)?.closest('.code-block-wrap')) return;
         const snow = isSnowSeason();
         const rippleColor = snow
           ? Math.random() > 0.35 ? '#B8D8F2' : '#E8A85A'
