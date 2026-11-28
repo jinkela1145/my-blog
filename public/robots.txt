@@ -74,3 +74,5 @@ Disallow: /
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
+Sitemap: https://amaoto.me/sitemap.xml
