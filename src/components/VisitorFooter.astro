@@ -110,6 +110,16 @@ const siteConfig = await getSiteConfig();
             <span class="badge-key">IPv6</span>
             <span class="badge-val">Ready</span>
           </a>
+          <a
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+            target="_blank"
+            rel="noopener noreferrer license"
+            class="net-badge badge-cc"
+            title="除另有说明外，本站文章采用知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议"
+          >
+            <span class="badge-key">CC</span>
+            <span class="badge-val">BY-NC-SA 4.0</span>
+          </a>
         </div>
       </div>
 
@@ -483,6 +493,11 @@ const siteConfig = await getSiteConfig();
   .badge-v6 .badge-val {
     background: var(--accent-rain-soft);
     color: var(--accent-rain);
+  }
+
+  .badge-cc .badge-val {
+    background: var(--bg-surface-solid);
+    color: var(--text-secondary);
   }
 
   .net-item {
