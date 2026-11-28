@@ -22,6 +22,9 @@ showNetworkInfo: true
 supportedProtocols: "HTTP/2 · HTTP/3 (QUIC) · IPv6"
 recommendQuic: true
 
+# 建站日期（用于页脚自动计算「运行 X 天」，留空则不显示该徽章）
+launchDate: "2026-11-22"
+
 # 页脚「今天第 N 位路过这里的人」访客统计（配置 Cloudflare D1 数据库并接入 /api/visitor/today 后改为 true）
 enableVisitorCounter: false
 ---

@@ -62,6 +62,17 @@ const siteConfig = await getSiteConfig();
         </div>
 
         <div class="net-badges" aria-label="站点订阅与网络特性">
+          {siteConfig.launchDate && (
+            <span
+              class="net-badge badge-uptime"
+              id="site-uptime-badge"
+              data-launch-date={siteConfig.launchDate}
+              title={`建站于 ${siteConfig.launchDate}`}
+            >
+              <span class="badge-key">运行</span>
+              <span class="badge-val" id="site-uptime-val">— 天</span>
+            </span>
+          )}
           <a
             href="/rss.xml"
             target="_blank"
@@ -150,6 +161,18 @@ const siteConfig = await getSiteConfig();
     markBtn.classList.add('is-marked');
     if (markLabel) markLabel.textContent = '曾路过这里';
   });
+
+  // 1.5 站点运行天数自动计算（前端实时算，无需重新部署也会每天自动 +1）
+  const uptimeBadge = document.getElementById('site-uptime-badge');
+  const uptimeVal = document.getElementById('site-uptime-val');
+  if (uptimeBadge && uptimeVal) {
+    const rawDate = uptimeBadge.dataset.launchDate || '';
+    const startMs = Date.parse(`${rawDate}T00:00:00+08:00`);
+    if (!Number.isNaN(startMs)) {
+      const days = Math.max(1, Math.floor((Date.now() - startMs) / 86400000));
+      uptimeVal.textContent = `${days} 天`;
+    }
+  }
 
   // 2. 页脚真实网络状态采集（连接延迟、协议 TCP/QUIC、CDN 节点/IP 响应头）
   const netBox = document.getElementById('footer-net');
@@ -440,6 +463,11 @@ const siteConfig = await getSiteConfig();
   .badge-rss .badge-val {
     background: var(--accent-lamp-soft);
     color: var(--accent-lamp);
+  }
+
+  .badge-uptime .badge-val {
+    background: var(--bg-surface-solid);
+    color: var(--text-main);
   }
 
   .badge-h3 .badge-val {

@@ -10,6 +10,7 @@ export interface SiteConfig {
   showNetworkInfo: boolean;
   supportedProtocols: string;
   recommendQuic: boolean;
+  launchDate: string;
   enableVisitorCounter: boolean;
 }
 
@@ -23,6 +24,7 @@ const FALLBACK_SITE_CONFIG: SiteConfig = {
   showNetworkInfo: true,
   supportedProtocols: 'HTTP/2 · HTTP/3 (QUIC) · IPv6',
   recommendQuic: true,
+  launchDate: '2026-11-22',
   enableVisitorCounter: false,
 };
 

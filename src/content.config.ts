@@ -30,6 +30,7 @@ const site = defineCollection({
     showNetworkInfo: z.boolean().default(true),
     supportedProtocols: z.string().default('HTTP/2 · HTTP/3 (QUIC) · IPv6'),
     recommendQuic: z.boolean().default(true),
+    launchDate: z.string().default('2026-11-22'),
     enableVisitorCounter: z.boolean().default(false),
   }),
 });
