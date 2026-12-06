@@ -384,6 +384,16 @@ html[data-theme="dark"] .editorial-prose pre.astro-code span {
   margin: 0;
 }
 
+.editorial-prose .img-tall img {
+  width: min(100%, 480px);
+  max-height: none;
+}
+
+.editorial-prose .img-compact img {
+  width: min(100%, 420px);
+  max-height: none;
+}
+
 @media (max-width: 640px) {
   .editorial-prose .img-grid-3 {
     grid-template-columns: 1fr;
