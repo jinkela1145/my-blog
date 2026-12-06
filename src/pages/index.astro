@@ -66,7 +66,27 @@ const allCategories = ['全部', ...new Set(allPosts.map((p) => p.data.category)
     <div class="hero-overlay" id="hero-overlay">
       <div class="hero-copy">
         <h1 class="hero-brand-title">{siteConfig.siteName}</h1>
-        <p class="hero-tagline">{siteConfig.tagline}</p>
+        <p
+          class="hero-tagline"
+          id="hero-tagline"
+          data-taglines={JSON.stringify(
+            siteConfig.taglines.length > 0 ? siteConfig.taglines : [siteConfig.tagline]
+          )}
+        >
+          {siteConfig.tagline}
+        </p>
+        <script is:inline>
+          (function () {
+            var el = document.getElementById('hero-tagline');
+            if (!el) return;
+            try {
+              var list = JSON.parse(el.getAttribute('data-taglines') || '[]');
+              if (Array.isArray(list) && list.length > 1) {
+                el.textContent = list[Math.floor(Math.random() * list.length)];
+              }
+            } catch (e) {}
+          })();
+        </script>
       </div>
     </div>
 

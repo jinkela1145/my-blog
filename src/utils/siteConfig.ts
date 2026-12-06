@@ -4,6 +4,7 @@ export interface SiteConfig {
   siteName: string;
   domain: string;
   tagline: string;
+  taglines: string[];
   tabAwayTitle: string;
   tabBackTitle: string;
   tabBackDurationMs: number;
@@ -18,6 +19,10 @@ const FALLBACK_SITE_CONFIG: SiteConfig = {
   siteName: 'xxx的小站',
   domain: 'amaoto.me',
   tagline: '种一棵树最好的时间是十年前，其次是当下。',
+  taglines: [
+    '种一棵树最好的时间是十年前，其次是当下。',
+    '今朝有酒今朝醉，明日愁来明日愁。',
+  ],
   tabAwayTitle: '再回来看看嘛',
   tabBackTitle: '欢迎回来呀 (◍•ᴗ•◍)♡',
   tabBackDurationMs: 2600,
