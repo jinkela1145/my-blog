@@ -123,6 +123,36 @@ button {
     background-color 0.25s ease;
 }
 
+/* 文章 Human 手写率小标签 */
+.human-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: var(--radius-pill);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.human-pill.is-pure {
+  background: rgba(95, 168, 138, 0.14);
+  border: 1px solid rgba(95, 168, 138, 0.28);
+  color: #469072;
+}
+
+html[data-theme="dark"] .human-pill.is-pure {
+  background: rgba(95, 168, 138, 0.18);
+  color: #82C9AC;
+}
+
+.human-pill.is-mixed {
+  background: var(--accent-lamp-soft);
+  border: 1px solid rgba(199, 128, 52, 0.26);
+  color: var(--accent-lamp);
+}
+
 /* 正文排版 (Editorial Prose) */
 .editorial-prose {
   line-height: 1.95;

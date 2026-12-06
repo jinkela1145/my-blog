@@ -7,6 +7,7 @@ tags: ["英语学习", "Anki", "ITIN", "日常"]
 weather: "晴"
 mood: "反思中"
 readingTime: "5 min"
+human: "100%"
 ---
 
 我的英语水平目前看来还是太差了。

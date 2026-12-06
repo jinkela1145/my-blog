@@ -13,6 +13,8 @@ const posts = defineCollection({
     weather: z.string().default('☀️ 晴朗微风'),
     mood: z.string().default('✨ 灵感满满'),
     readingTime: z.string().default('4 min'),
+    human: z.union([z.number(), z.string()]).optional(),
+    humanRate: z.union([z.number(), z.string()]).optional(),
     color: z.enum(['pink', 'mint', 'lemon', 'lavender', 'peach']).default('pink'),
     featured: z.boolean().default(false),
   }),

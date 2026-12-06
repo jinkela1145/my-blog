@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getSiteConfig } from '../../utils/siteConfig';
+import { getHumanBadge } from '../../utils/postMeta';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -15,6 +16,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const siteConfig = await getSiteConfig();
 const dateStr = post.data.pubDate.toISOString().slice(0, 10).replace(/-/g, '.');
+const humanBadge = getHumanBadge(post.data.human, post.data.humanRate);
 ---
 
 <BaseLayout title={`${post.data.title} · ${siteConfig.siteName}`} description={post.data.description}>
@@ -34,6 +36,17 @@ const dateStr = post.data.pubDate.toISOString().slice(0, 10).replace(/-/g, '.');
           <span>{post.data.weather}</span>
           <span class="meta-sep">·</span>
           <span>阅读约 {post.data.readingTime}</span>
+          {humanBadge && (
+            <>
+              <span class="meta-sep">·</span>
+              <span
+                class={`human-pill ${humanBadge.isPure ? 'is-pure' : 'is-mixed'}`}
+                title={humanBadge.tooltip}
+              >
+                {humanBadge.text}
+              </span>
+            </>
+          )}
         </div>
 
         <h1 class="sheet-title">{post.data.title}</h1>
